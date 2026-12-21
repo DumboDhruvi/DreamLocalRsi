@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import os
 import re
+import shlex
 import subprocess
+import sys
 import time
-from typing import Any, Dict
 
 from dream_rsi.core.models import EvaluationResult
 from dream_rsi.evaluators.base import BaseEvaluator
@@ -20,14 +20,18 @@ class PytestEvaluator(BaseEvaluator):
         extra_args = self.config.get("extra_args", "-q")
         timeout = float(self.config.get("timeout_seconds", 120.0))
 
-        cmd = f"python3 -m pytest {extra_args} {test_target}".strip()
+        cmd = [sys.executable, "-m", "pytest"]
+        if extra_args:
+            cmd.extend(shlex.split(str(extra_args)))
+        if test_target:
+            cmd.extend(shlex.split(str(test_target)))
         start = time.time()
 
         try:
             res = subprocess.run(
                 cmd,
                 cwd=workspace_path,
-                shell=True,
+                shell=False,
                 capture_output=True,
                 text=True,
                 timeout=timeout,

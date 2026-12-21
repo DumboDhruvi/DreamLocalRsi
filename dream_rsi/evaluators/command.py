@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import subprocess
 import time
-from typing import Any, Dict
 
 from dream_rsi.core.models import EvaluationResult
 from dream_rsi.evaluators.base import BaseEvaluator
@@ -40,7 +39,7 @@ class CommandEvaluator(BaseEvaluator):
                 stdout_artifact=res.stdout,
                 stderr_artifact=res.stderr,
             )
-        except subprocess.TimeoutExpired as te:
+        except subprocess.TimeoutExpired:
             duration = time.time() - start
             return EvaluationResult(
                 success=False,

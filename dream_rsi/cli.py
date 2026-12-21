@@ -5,8 +5,10 @@ from __future__ import annotations
 import json
 import os
 import sys
-import yaml
+from typing import Optional
+
 import click
+import yaml
 
 from dream_rsi.agents.generic_cli import GenericCLIAgent
 from dream_rsi.agents.mock import MockAgent
@@ -20,7 +22,6 @@ from dream_rsi.evaluators.command import CommandEvaluator
 from dream_rsi.evaluators.composite import CompositeEvaluator
 from dream_rsi.evaluators.pytest import PytestEvaluator
 from dream_rsi.policies.adaptive import AdaptivePolicy
-from dream_rsi.policies.fixed import FixedPolicy
 from dream_rsi.storage.artifacts import ArtifactManager
 from dream_rsi.storage.sqlite import SQLiteStore
 from dream_rsi.workspace.manager import WorkspaceManager
