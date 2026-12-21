@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DreamLocalRsi — Dream-RSI Coding Harness</title>
+  <meta name="description" content="A local coding-agent orchestration and recursive self-improvement harness with deterministic replay, offline policy dreaming, and MCP server integration." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #34d399;
+      --code-bg: #0f172a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    header { padding: 3rem 0 2rem; border-bottom: 1px solid var(--border); }
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.08);
+      margin-bottom: 1rem;
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.15;
+      background: linear-gradient(90deg, #f8fafc, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .lead { color: var(--muted); font-size: 1.1rem; max-width: 68ch; margin: 0 0 1.5rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.1rem;
+      border-radius: 0.5rem;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--surface);
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: #0b1120;
+      border-color: var(--accent);
+    }
+    section { margin-top: 2.5rem; }
+    h2 { font-size: 1.35rem; margin-bottom: 0.9rem; color: #f3f4f6; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1.1rem;
+    }
+    .card h3 { margin: 0 0 0.35rem; font-size: 1rem; color: var(--accent); }
+    .card p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem;
+    }
+    .step {
+      padding: 0.45rem 0.8rem;
+      border-radius: 0.5rem;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .arrow { color: var(--ok); font-weight: 700; }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 1rem;
+      overflow-x: auto;
+      font-size: 0.88rem;
+      color: #dbeafe;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 0.7rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    th { color: #f9fafb; background: rgba(255, 255, 255, 0.03); }
+    td { color: var(--muted); }
+    code { color: var(--accent); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.86rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="badge">v1.0.0 · MIT License · Python 3.10+</div>
+      <h1>DreamLocalRsi</h1>
+      <p class="lead">
+        A local coding-agent orchestration and recursive self-improvement harness inspired by
+        <em>Dream-RSI: Recursive Self-Improvement through Evolving Worlds</em> (arXiv:2609.14858).
+        Record online exploration in SQLite, replay deterministically offline, and evolve exploration policies with monotonic guarantees.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/DumboDhruvi/DreamLocalRsi">View on GitHub</a>
+        <a class="btn" href="https://github.com/DumboDhruvi/DreamLocalRsi/releases">Releases</a>
+        <a class="btn" href="https://github.com/DumboDhruvi/DreamLocalRsi/blob/main/CHANGELOG.md">Changelog</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>The Replay Loop</h2>
+      <div class="flow">
+        <span class="step">Online Discovery</span><span class="arrow">&rarr;</span>
+        <span class="step">Discovery Tree (SQLite)</span><span class="arrow">&rarr;</span>
+        <span class="step">Replay Simulator</span><span class="arrow">&rarr;</span>
+        <span class="step">Offline Policy Dreaming</span><span class="arrow">&rarr;</span>
+        <span class="step">Monotonic Selection</span>
+      </div>
+    </section>
+
+    <section>
+      <h2>Core Capabilities</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Deterministic Replay</h3>
+          <p>Simulate candidate branching, depth, and worker-allocation policies on recorded trees without calling any LLM APIs.</p>
+        </div>
+        <div class="card">
+          <h3>Monotonic Guarantees</h3>
+          <p>Adopts a new policy only when replay objective V improves over the active baseline by at least the configured margin.</p>
+        </div>
+        <div class="card">
+          <h3>Isolated Workspaces</h3>
+          <p>Uses git worktrees per branch with automatic directory-copy fallback for non-git repositories.</p>
+        </div>
+        <div class="card">
+          <h3>MCP Server Built In</h3>
+          <p>Exposes 6 JSON-RPC 2.0 STDIO tools via <code>dream-rsi-mcp</code> for Claude Desktop, Antigravity, Cursor, and VS Code.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Quickstart</h2>
+      <pre><code>git clone https://github.com/DumboDhruvi/DreamLocalRsi.git
+cd DreamLocalRsi
+pip install -e ".[dev]"
+
+dream-rsi init
+dream-rsi run --task "Fix bug in authentication module" --agent mock --evaluator pytest
+dream-rsi dream --candidates 16 --margin 0.001
+dream-rsi benchmark</code></pre>
+    </section>
+
+    <section>
+      <h2>MCP Tools</h2>
+      <table>
+        <thead>
+          <tr><th>Tool</th><th>Purpose</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>dream_rsi_start_task</code></td><td>Launch online exploration on a coding task with sandboxing and evaluation.</td></tr>
+          <tr><td><code>dream_rsi_get_tree</code></td><td>Inspect the active discovery tree, branch hierarchy, and node scores.</td></tr>
+          <tr><td><code>dream_rsi_get_best_attempt</code></td><td>Retrieve the highest-scoring attempt, metrics, and modified files.</td></tr>
+          <tr><td><code>dream_rsi_run_dreaming</code></td><td>Run offline replay dreaming across historical trees to evolve the policy.</td></tr>
+          <tr><td><code>dream_rsi_benchmark</code></td><td>Compare Single-Agent, Best-of-N, Fixed, Adaptive UCB, and Evolved baselines.</td></tr>
+          <tr><td><code>dream_rsi_status</code></td><td>Inspect database statistics, tree/node counts, and the active policy.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 DumboDhruvi · MIT License</span>
+      <span><a href="https://github.com/DumboDhruvi/DreamLocalRsi">github.com/DumboDhruvi/DreamLocalRsi</a></span>
+    </footer>
+  </div>
+</body>
+</html>
