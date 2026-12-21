@@ -2,7 +2,6 @@
 
 import os
 import tempfile
-import pytest
 from dream_rsi.core.models import NodeStatus, Task, TreeNode
 from dream_rsi.core.tree import DiscoveryTree
 from dream_rsi.storage.sqlite import SQLiteStore

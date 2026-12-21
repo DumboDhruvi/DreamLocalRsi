@@ -5,7 +5,6 @@ Online Discovery -> Discovery Tree -> Replay Simulator -> Offline Dreaming -> Im
 
 import os
 import tempfile
-import pytest
 from dream_rsi.agents.mock import MockAgent
 from dream_rsi.core.budget import Budget
 from dream_rsi.core.models import Task
@@ -13,7 +12,6 @@ from dream_rsi.core.orchestrator import Orchestrator
 from dream_rsi.core.policy import PolicyConfig
 from dream_rsi.dreaming.simulator import DreamingEngine
 from dream_rsi.evaluators.pytest import PytestEvaluator
-from dream_rsi.policies.adaptive import AdaptivePolicy
 from dream_rsi.policies.fixed import FixedPolicy
 from dream_rsi.storage.artifacts import ArtifactManager
 from dream_rsi.storage.sqlite import SQLiteStore

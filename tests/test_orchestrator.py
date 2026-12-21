@@ -2,7 +2,6 @@
 
 import os
 import tempfile
-import pytest
 from dream_rsi.agents.mock import MockAgent
 from dream_rsi.core.budget import Budget
 from dream_rsi.core.models import Task

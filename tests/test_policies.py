@@ -1,13 +1,11 @@
 """Unit tests for FixedPolicy, AdaptivePolicy, and EvolvedPolicy."""
 
-import pytest
 from dream_rsi.core.budget import BudgetManager
 from dream_rsi.core.models import Budget, NodeStatus, TreeNode
 from dream_rsi.core.policy import PolicyConfig
 from dream_rsi.core.tree import DiscoveryTree
 from dream_rsi.policies.fixed import FixedPolicy
 from dream_rsi.policies.adaptive import AdaptivePolicy
-from dream_rsi.policies.evolved import EvolvedPolicy
 
 
 def build_test_tree() -> DiscoveryTree:

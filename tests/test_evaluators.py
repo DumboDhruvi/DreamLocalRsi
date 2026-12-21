@@ -1,11 +1,13 @@
-"""Unit tests for CommandEvaluator, PytestEvaluator, and CompositeEvaluator."""
+"""Unit tests for CommandEvaluator, PytestEvaluator, BenchmarkEvaluator, and CompositeEvaluator."""
 
 import os
+import sys
 import tempfile
-import pytest
+
+from dream_rsi.evaluators.benchmark import BenchmarkEvaluator
 from dream_rsi.evaluators.command import CommandEvaluator
-from dream_rsi.evaluators.pytest import PytestEvaluator
 from dream_rsi.evaluators.composite import CompositeEvaluator
+from dream_rsi.evaluators.pytest import PytestEvaluator
 
 
 def test_command_evaluator():
@@ -63,3 +65,28 @@ def test_composite_evaluator():
         res2 = composite2.evaluate(tmpdir)
         assert not res2.success
         assert res2.score == 0.5
+
+
+def test_benchmark_evaluator():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tp_eval = BenchmarkEvaluator(
+            {
+                "command": f'{sys.executable} -c "print(\'THROUGHPUT: 75\')"',
+                "metric": "throughput",
+                "max_ref_value": 100.0,
+            }
+        )
+        res_tp = tp_eval.evaluate(tmpdir)
+        assert res_tp.success
+        assert res_tp.score == 0.75
+
+        lat_eval = BenchmarkEvaluator(
+            {
+                "command": f'{sys.executable} -c "print(\'LATENCY: 50\')"',
+                "metric": "latency",
+                "max_ref_value": 25.0,
+            }
+        )
+        res_lat = lat_eval.evaluate(tmpdir)
+        assert res_lat.success
+        assert res_lat.score == 0.5

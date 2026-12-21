@@ -1,14 +1,10 @@
 """Unit tests for core models and budget manager."""
 
-import pytest
 from dream_rsi.core.models import (
     NodeStatus,
     TreeNode,
     Task,
     Budget,
-    AgentResult,
-    EvaluationResult,
-    ReplayResult,
 )
 from dream_rsi.core.budget import BudgetManager
 

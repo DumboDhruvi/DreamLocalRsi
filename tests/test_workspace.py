@@ -3,7 +3,6 @@
 import os
 import subprocess
 import tempfile
-import pytest
 from dream_rsi.workspace.manager import WorkspaceManager
 
 

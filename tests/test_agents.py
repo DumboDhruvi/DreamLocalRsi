@@ -2,7 +2,6 @@
 
 import os
 import tempfile
-import pytest
 from dream_rsi.agents.mock import MockAgent
 from dream_rsi.agents.generic_cli import GenericCLIAgent
 from dream_rsi.core.models import Task
