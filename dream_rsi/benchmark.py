@@ -14,7 +14,6 @@ from dream_rsi.core.policy import ExplorationPolicy, PolicyConfig
 from dream_rsi.dreaming.simulator import DreamingEngine
 from dream_rsi.evaluators.base import BaseEvaluator
 from dream_rsi.policies.adaptive import AdaptivePolicy
-from dream_rsi.policies.evolved import EvolvedPolicy
 from dream_rsi.policies.fixed import FixedPolicy
 from dream_rsi.storage.artifacts import ArtifactManager
 from dream_rsi.storage.sqlite import SQLiteStore

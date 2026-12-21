@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 from dream_rsi.core.models import Budget
 from dream_rsi.core.policy import ExplorationPolicy
-from dream_rsi.core.replay import ReplayObjectiveConfig
 from dream_rsi.core.tree import DiscoveryTree
 from dream_rsi.dreaming.policy_evaluator import CandidateEvaluationSummary, PolicyEvaluator
 from dream_rsi.dreaming.policy_generator import PolicyGenerator

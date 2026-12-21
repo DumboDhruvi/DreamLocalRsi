@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import json
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional
 
-from dream_rsi.core.models import NodeStatus, TreeNode
+from dream_rsi.core.models import TreeNode
 
 
 class DiscoveryTree:

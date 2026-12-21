@@ -2,12 +2,10 @@
 
 from __future__ import annotations
 
-import math
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from dream_rsi.core.models import TreeNode
 from dream_rsi.core.policy import ExplorationPolicy, PolicyConfig
-from dream_rsi.core.tree import DiscoveryTree
 
 
 class BasePolicy(ExplorationPolicy):

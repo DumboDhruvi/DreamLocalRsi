@@ -6,7 +6,7 @@ import contextlib
 import json
 import os
 import sys
-from typing import Any, Dict, Optional
+from typing import Any, Dict
 
 from dream_rsi.agents.generic_cli import GenericCLIAgent
 from dream_rsi.agents.mock import MockAgent
@@ -382,7 +382,7 @@ def run_stdio_server(config_path: str = "config.yaml"):
                         },
                         "serverInfo": {
                             "name": "dream-local-rsi",
-                            "version": "0.1.0",
+                            "version": "1.0.0",
                         },
                     },
                 }

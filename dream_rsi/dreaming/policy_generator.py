@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import copy
 import random
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 
 from dream_rsi.core.policy import ExplorationPolicy, PolicyConfig
-from dream_rsi.policies.adaptive import AdaptivePolicy
 from dream_rsi.policies.evolved import EvolvedPolicy
 from dream_rsi.policies.fixed import FixedPolicy
 

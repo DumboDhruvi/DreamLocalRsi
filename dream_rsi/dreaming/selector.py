@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import List, Optional, Tuple
+from typing import List, Tuple
 
 from dream_rsi.core.policy import ExplorationPolicy
 from dream_rsi.dreaming.policy_evaluator import CandidateEvaluationSummary
