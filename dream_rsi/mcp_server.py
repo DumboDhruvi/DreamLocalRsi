@@ -8,6 +8,8 @@ import os
 import sys
 from typing import Any, Dict
 
+import yaml
+
 from dream_rsi.agents.generic_cli import GenericCLIAgent
 from dream_rsi.agents.mock import MockAgent
 from dream_rsi.benchmark import BenchmarkRunner
@@ -23,6 +25,45 @@ from dream_rsi.policies.adaptive import AdaptivePolicy
 from dream_rsi.storage.artifacts import ArtifactManager
 from dream_rsi.storage.sqlite import SQLiteStore
 from dream_rsi.workspace.manager import WorkspaceManager
+
+
+def _resolve_storage_paths(config_path: str = "config.yaml") -> tuple[str, str, str]:
+    """Resolve (db_path, art_path, ws_path) without failing on read-only working directories."""
+    env_home = os.environ.get("DREAM_RSI_HOME", "").strip()
+    if env_home:
+        return (
+            os.path.join(env_home, "dream_rsi.sqlite"),
+            os.path.join(env_home, "artifacts"),
+            os.path.join(env_home, "workspaces"),
+        )
+
+    if config_path and os.path.isfile(config_path):
+        try:
+            with open(config_path, "r", encoding="utf-8") as f:
+                cfg = yaml.safe_load(f) or {}
+            storage = cfg.get("storage", {}) if isinstance(cfg, dict) else {}
+            if isinstance(storage, dict):
+                return (
+                    storage.get("database", ".dream_rsi/dream_rsi.sqlite"),
+                    storage.get("artifacts", ".dream_rsi/artifacts"),
+                    storage.get("workspaces", ".dream_rsi/workspaces"),
+                )
+        except Exception as exc:
+            sys.stderr.write(f"Warning: failed to read config '{config_path}': {exc}\n")
+
+    if os.access(".", os.W_OK):
+        return (
+            ".dream_rsi/dream_rsi.sqlite",
+            ".dream_rsi/artifacts",
+            ".dream_rsi/workspaces",
+        )
+
+    fallback_dir = os.path.join(os.path.expanduser("~"), ".dream_rsi")
+    return (
+        os.path.join(fallback_dir, "dream_rsi.sqlite"),
+        os.path.join(fallback_dir, "artifacts"),
+        os.path.join(fallback_dir, "workspaces"),
+    )
 
 
 def _get_store(db_path: str = ".dream_rsi/dream_rsi.sqlite") -> SQLiteStore:
@@ -137,7 +178,16 @@ TOOLS = [
 
 
 def handle_tool_call(name: str, args: Dict[str, Any], config_path: str = "config.yaml") -> Dict[str, Any]:
-    norm_name = name.replace("-", "_").replace(".", "_")
+    args = args if isinstance(args, dict) else {}
+    try:
+        return _dispatch_tool_call(name, args, config_path=config_path)
+    except Exception as exc:
+        return {"status": "error", "message": f"Tool '{name}' failed: {exc}"}
+
+
+def _dispatch_tool_call(name: str, args: Dict[str, Any], config_path: str = "config.yaml") -> Dict[str, Any]:
+    norm_name = (name or "").replace("-", "_").replace(".", "_")
+    db_path, art_path, ws_path = _resolve_storage_paths(config_path)
 
     if norm_name in ("dream_rsi_start_task", "start_task"):
         task_str = args.get("task")
@@ -150,13 +200,11 @@ def handle_tool_call(name: str, args: Dict[str, Any], config_path: str = "config
         max_rounds = int(args.get("max_rounds", 10))
         max_calls = int(args.get("max_calls", 40))
 
-        db_path = ".dream_rsi/dream_rsi.sqlite"
-        art_path = ".dream_rsi/artifacts"
         os.makedirs(art_path, exist_ok=True)
 
         store = _get_store(db_path)
         art_mgr = ArtifactManager(art_path)
-        ws_mgr = WorkspaceManager(workspace, storage_dir=".dream_rsi/workspaces")
+        ws_mgr = WorkspaceManager(workspace, storage_dir=ws_path)
 
         if evaluator == "command":
             eval_engine = CommandEvaluator({})
@@ -209,7 +257,7 @@ def handle_tool_call(name: str, args: Dict[str, Any], config_path: str = "config
 
     elif norm_name in ("dream_rsi_get_tree", "get_tree"):
         tree_id = args.get("tree_id")
-        store = _get_store()
+        store = _get_store(db_path)
         trees = store.get_all_trees()
         if not trees:
             return {"status": "error", "message": "No discovery trees found in database"}
@@ -238,7 +286,7 @@ def handle_tool_call(name: str, args: Dict[str, Any], config_path: str = "config
 
     elif norm_name in ("dream_rsi_get_best_attempt", "get_best_attempt"):
         tree_id = args.get("tree_id")
-        store = _get_store()
+        store = _get_store(db_path)
         trees = store.get_all_trees()
         if not trees:
             return {"status": "error", "message": "No discovery trees found in database"}
@@ -269,7 +317,7 @@ def handle_tool_call(name: str, args: Dict[str, Any], config_path: str = "config
     elif norm_name in ("dream_rsi_run_dreaming", "run_dreaming"):
         candidates = int(args.get("candidates", 16))
         margin = float(args.get("margin", 0.001))
-        store = _get_store()
+        store = _get_store(db_path)
         trees = store.get_all_trees()
         if not trees:
             return {
@@ -306,13 +354,11 @@ def handle_tool_call(name: str, args: Dict[str, Any], config_path: str = "config
     elif norm_name in ("dream_rsi_benchmark", "benchmark"):
         task_str = args.get("task", "Run baseline comparison")
         workspace = args.get("workspace", ".")
-        db_path = ".dream_rsi/dream_rsi.sqlite"
-        art_path = ".dream_rsi/artifacts"
         os.makedirs(art_path, exist_ok=True)
 
         store = _get_store(db_path)
         art_mgr = ArtifactManager(art_path)
-        ws_mgr = WorkspaceManager(workspace)
+        ws_mgr = WorkspaceManager(workspace, storage_dir=ws_path)
         evaluator = PytestEvaluator({})
         agent = MockAgent()
 
@@ -342,7 +388,7 @@ def handle_tool_call(name: str, args: Dict[str, Any], config_path: str = "config
         }
 
     elif norm_name in ("dream_rsi_status", "status"):
-        store = _get_store()
+        store = _get_store(db_path)
         trees = store.get_all_trees()
         active_pol = store.get_active_policy()
         total_nodes = sum(len(t.nodes) for t in trees)
@@ -364,11 +410,31 @@ def run_stdio_server(config_path: str = "config.yaml"):
     for line in sys.stdin:
         if not line.strip():
             continue
+        req_id = None
+        is_notification = False
         try:
-            req = json.loads(line)
+            try:
+                req = json.loads(line)
+            except json.JSONDecodeError as e:
+                err_resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": f"Parse error: {e}"}}
+                sys.stdout.write(json.dumps(err_resp) + "\n")
+                sys.stdout.flush()
+                continue
+
+            if not isinstance(req, dict):
+                err_resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request"}}
+                sys.stdout.write(json.dumps(err_resp) + "\n")
+                sys.stdout.flush()
+                continue
+
             req_id = req.get("id")
             method = req.get("method")
-            params = req.get("params", {})
+            is_notification = ("id" not in req) or (isinstance(method, str) and method.startswith("notifications/"))
+            raw_params = req.get("params")
+            params = raw_params if isinstance(raw_params, dict) else {}
+
+            if is_notification:
+                continue
 
             if method == "initialize":
                 protocol_version = params.get("protocolVersion", "2024-11-05")
@@ -386,8 +452,6 @@ def run_stdio_server(config_path: str = "config.yaml"):
                         },
                     },
                 }
-            elif method == "notifications/initialized":
-                continue
             elif method == "tools/list":
                 response = {
                     "jsonrpc": "2.0",
@@ -398,7 +462,8 @@ def run_stdio_server(config_path: str = "config.yaml"):
                 }
             elif method == "tools/call":
                 tool_name = params.get("name", "")
-                tool_args = params.get("arguments", {})
+                raw_args = params.get("arguments")
+                tool_args = raw_args if isinstance(raw_args, dict) else {}
                 # Redirect any stray stdout during tool execution to sys.stderr so stdio JSON-RPC remains clean
                 with contextlib.redirect_stdout(sys.stderr):
                     result = handle_tool_call(tool_name, tool_args, config_path=config_path)
@@ -420,12 +485,23 @@ def run_stdio_server(config_path: str = "config.yaml"):
             elif method == "ping":
                 response = {"jsonrpc": "2.0", "id": req_id, "result": {}}
             else:
-                response = {"jsonrpc": "2.0", "id": req_id, "result": {"status": "ok"}}
+                response = {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "error": {
+                        "code": -32601,
+                        "message": f"Method not found: {method}",
+                    },
+                }
 
             sys.stdout.write(json.dumps(response) + "\n")
             sys.stdout.flush()
         except Exception as e:
-            err_resp = {"jsonrpc": "2.0", "id": None, "error": {"code": -32603, "message": str(e)}}
+            if is_notification:
+                sys.stderr.write(f"Notification error: {e}\n")
+                sys.stderr.flush()
+                continue
+            err_resp = {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32603, "message": str(e)}}
             sys.stdout.write(json.dumps(err_resp) + "\n")
             sys.stdout.flush()
 
